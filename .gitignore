@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+**/.env
+.env.*
+**/.env.*
+
+# Local database data
+mongodata/
+**/mongodata/
+
+# Generated logs and benchmark runs
+runs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build and test output
+coverage/
+dist/
+build/
+
+# Local research backups
+.papercoin_research_backup_*/
