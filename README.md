@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div align="center">
     <a href="#"><img src="https://raw.githubusercontent.com/piuswalter/CryptoTradingSimulator/master/logo-dark.svg" alt="PaperCoin" width="300"></a>
     <br />
@@ -76,3 +77,6 @@ To start PaperCoin, you need to run the following commands in the three director
 [![GitHub license](https://img.shields.io/github/license/piuswalter/CryptoTradingSimulator)](https://github.com/piuswalter/CryptoTradingSimulator/blob/master/LICENSE)
 
 This project is licensed under the AGPL-3.0 License - see the [LICENSE](LICENSE) file for details
+=======
+# PaperCoin
+>>>>>>> 09ce9fee623e222cb8d6e15bbedd914adcc55d63
