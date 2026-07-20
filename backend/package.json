@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "NODE_ENV=test jest --testTimeout=10000",
-    "testwarnings": "NODE_ENV=test jest --testTimeout=10000 --detectOpenHandles"
+    "testwarnings": "NODE_ENV=test jest --testTimeout=10000 --detectOpenHandles",
+    "seed:research": "node scripts/seed-research.js",
+    "smoke:research": "node scripts/smoke-test-research.js"
   },
   "keywords": [
     "node.js",
@@ -22,12 +24,11 @@
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
     "debug": "^4.3.3",
-    "dotenv": "^17.4.2",
     "express": "^4.17.3",
     "http-errors": "^2.0.0",
     "jsonwebtoken": "^8.5.1",
     "mongod": "^2.0.0",
-    "mongodb": "^4.17.2",
+    "mongodb": "^4.4.0",
     "mongodb-memory-server-core": "^8.3.0",
     "mongodb-server": "^1.0.0",
     "mongoose": "^6.2.2",

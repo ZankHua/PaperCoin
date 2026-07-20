@@ -1,109 +1,159 @@
-const createError = require('http-errors');
-const express = require('express');
-const path = require('path');
-const cookieParser = require('cookie-parser');
-const logger = require('morgan');
+const createError = require("http-errors");
+const express = require("express");
+const path = require("path");
+const cookieParser = require("cookie-parser");
+const logger = require("morgan");
 const bodyParser = require("body-parser");
 const cors = require("cors");
-const dbConfig = require("./app/config/db.config.js");
-require("dotenv").config();
+const dbConfig = require(
+  "./app/config/db.config.js"
+);
 
 const app = express();
 
 const corsOptions = {
-    origin: "*"
+  origin: "*",
 };
 
 app.use(cors(corsOptions));
 
-// require exchange service routes
-require('./routes/exchange.routes')(app);
+// Existing exchange service routes.
+require("./routes/exchange.routes")(app);
 
+// Request body parsing.
 app.use(bodyParser.json());
+app.use(
+  bodyParser.urlencoded({ extended: true })
+);
 
-// parse x-www-form-urlencoded
-app.use(bodyParser.urlencoded({ extended: true }));
-
-
-// database connection
+// Database connection.
 const db = require("./app/mongodb-models");
 
 db.mongoose
-    .connect(process.env.MONGO_URI, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true
-    })
-    .then(() => {
-        console.log("Successfully connect to MongoDB.");
-    })
-    .catch(err => {
-        console.error("Connection error", err);
-        process.exit();
-    });
-
-
-// auth routes:
-const {verifyRegister}  = require("./app/middlewares");
-const { authJwt } = require("./app/middlewares");
-const controller = require("./app/controllers/auth.controller");
-const user_controller = require("./app/controllers/user.controller");
-
-app.use(function(req, res, next) {
-    res.header(
-        "Access-Control-Allow-Headers",
-        "x-access-token, Origin, Content-Type, Accept"
+  .connect(
+    (
+      `mongodb://${dbConfig.HOST}:` +
+      `${dbConfig.PORT}/${dbConfig.DB}`
+    ),
+    {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    }
+  )
+  .then(() => {
+    console.log(
+      "Successfully connected to MongoDB."
     );
-    next();
+  })
+  .catch((error) => {
+    console.error("Connection error", error);
+    process.exit(1);
+  });
+
+// Existing authentication and user routes.
+const {
+  verifyRegister,
+  authJwt,
+} = require("./app/middlewares");
+const authController = require(
+  "./app/controllers/auth.controller"
+);
+const userController = require(
+  "./app/controllers/user.controller"
+);
+
+app.use((req, res, next) => {
+  res.header(
+    "Access-Control-Allow-Headers",
+    (
+      "x-access-token, x-research-run-token, " +
+      "x-research-admin-key, Origin, " +
+      "Content-Type, Accept"
+    )
+  );
+  next();
 });
 
 app.post(
-    "/auth/register",
-    [
-        verifyRegister.checkDuplicateUsernameOrEmail
-    ],
-    controller.register
+  "/auth/register",
+  [
+    verifyRegister
+      .checkDuplicateUsernameOrEmail,
+  ],
+  authController.register
 );
 
-app.post("/auth/login", controller.login);
+app.post(
+  "/auth/login",
+  authController.login
+);
 
-// user endpoints with verifyToken and verifyBalance/coins middlewares
+app.post(
+  "/user/balance",
+  [authJwt.verifyToken],
+  userController.getUserBalance
+);
 
-app.post("/user/balance", [authJwt.verifyToken], user_controller.getUserBalance);
+app.post(
+  "/user/buy",
+  [
+    authJwt.verifyToken,
+    userController.verifyBalance,
+  ],
+  userController.buy
+);
 
-app.post("/user/buy", [authJwt.verifyToken, user_controller.verifyBalance], user_controller.buy);
+app.post(
+  "/user/sell",
+  [
+    authJwt.verifyToken,
+    userController.verifyCoins,
+  ],
+  userController.sell
+);
 
-app.post("/user/sell", [authJwt.verifyToken, user_controller.verifyCoins], user_controller.sell);
+app.post(
+  "/user/value",
+  [authJwt.verifyToken],
+  userController.getUserValue
+);
 
-app.post("/user/value", [authJwt.verifyToken], user_controller.getUserValue);
+// New isolated dissertation research routes.
+require("./routes/research.routes")(app);
 
-
-
-
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'pug');
-
-
-app.use(logger('dev'));
+// Existing view-engine and static-file setup.
+app.set(
+  "views",
+  path.join(__dirname, "views")
+);
+app.set("view engine", "pug");
+app.use(logger("dev"));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(
+  express.urlencoded({ extended: false })
+);
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(
+  express.static(
+    path.join(__dirname, "public")
+  )
+);
 
-// catch 404 and forward to error handler
-app.use(function(req, res, next) {
-    next(createError(404));
+// Catch 404 and forward to the existing error handler.
+app.use((req, res, next) => {
+  next(createError(404));
 });
 
-// error handler
-app.use(function(err, req, res, next) {
-    // set locals, only providing error in development
-    res.locals.message = err.message;
-    res.locals.error = req.app.get('env') === 'development' ? err : {};
+// Existing HTML error handler.
+app.use((error, req, res, next) => {
+  res.locals.message = error.message;
+  res.locals.error =
+    req.app.get("env") === "development"
+      ? error
+      : {};
 
-    // render the error page
-    res.status(err.status || 500);
-    res.render('error');
+  res.status(error.status || 500);
+  res.render("error");
 });
 
 module.exports = app;
