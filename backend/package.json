@@ -1,0 +1,41 @@
+{
+  "name": "express-backend",
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=18 <24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/test-reply-evaluator.js",
+    "testwarnings": "node scripts/test-reply-evaluator.js",
+    "seed:research": "node scripts/seed-research.js",
+    "smoke:research": "node scripts/smoke-test-research.js"
+  },
+  "keywords": [
+    "node.js",
+    "express",
+    "jwt",
+    "authentication",
+    "mongodb"
+  ],
+  "dependencies": {
+    "axios": "^0.26.0",
+    "babel-jest": "^27.5.1",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.19.2",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "debug": "^4.3.3",
+    "express": "^4.17.3",
+    "http-errors": "^2.0.0",
+    "jsonwebtoken": "^8.5.1",
+    "mongod": "^2.0.0",
+    "mongodb": "^4.4.0",
+    "mongodb-memory-server-core": "^8.3.0",
+    "mongodb-server": "^1.0.0",
+    "mongoose": "^6.2.2",
+    "morgan": "^1.10.0",
+    "pug": "^3.0.2"
+  }
+}
